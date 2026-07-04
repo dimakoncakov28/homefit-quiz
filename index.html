@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HomeFit — Lose weight at home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== shadcn/ui token system, themed for HomeFit ===== */
+:root{
+  --background:#faf5f2;
+  --foreground:#2b2033;
+  --card:#ffffff;
+  --card-foreground:#2b2033;
+  --muted:#f4eae5;
+  --muted-foreground:#75647c;
+  --primary:#c73562;
+  --primary-foreground:#ffffff;
+  --primary-hover:#a92650;
+  --secondary:#f8e6ee;
+  --secondary-foreground:#8c1e46;
+  --accent:#4f7f5e;
+  --accent-soft:#e6f0e8;
+  --warning:#b9691f;
+  --warning-soft:#faecd9;
+  --border:#eaddd6;
+  --input:#eaddd6;
+  --ring:#c73562;
+  --radius:12px;
+  --shadow-sm:0 1px 2px rgba(43,32,51,.06);
+  --shadow-md:0 8px 24px rgba(43,32,51,.08);
+
+  /* ===== type system ===== */
+  --font-display:"Fraunces",serif;
+  --font-sans:"Inter",system-ui,sans-serif;
+  --text-xs:11px;   /* fine print, eyebrows */
+  --text-sm:13px;   /* captions, hints */
+  --text-base:15px; /* body */
+  --text-md:16px;   /* options, buttons */
+  --text-lg:19px;   /* card titles */
+  --text-xl:24px;   /* section h2 */
+  --text-2xl:30px;  /* screen h1 */
+  --lead:1.55;
+
+  /* ===== spacing scale ===== */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font-sans);font-size:var(--text-base);line-height:var(--lead);
+  color:var(--foreground);background:#efe6e4;
+  min-height:100vh;display:flex;justify-content:center;
+}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.phone{width:100%;max-width:430px;min-height:100vh;background:var(--background);display:flex;flex-direction:column;position:relative;box-shadow:0 0 80px rgba(43,32,51,.14)}
+
+/* ===== top bar ===== */
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--background) 92%,transparent);backdrop-filter:blur(10px);padding:var(--s4) var(--s5) var(--s3);border-bottom:1px solid var(--border)}
+.topbar-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:var(--s3)}
+.brand{font-family:var(--font-display);font-weight:600;font-size:18px;letter-spacing:.01em;color:var(--primary);text-align:center}
+.brand span{color:var(--foreground)}
+.back{justify-self:start;border:0;background:transparent;color:var(--muted-foreground);font:inherit;font-weight:600;font-size:var(--text-sm);cursor:pointer;padding:6px 8px;margin-left:-8px;border-radius:8px;visibility:hidden}
+.back:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.stepcount{justify-self:end;font-size:var(--text-xs);font-weight:700;letter-spacing:.08em;color:var(--muted-foreground)}
+.progress{height:5px;border-radius:99px;background:var(--muted);overflow:hidden}
+.progress i{display:block;height:100%;width:0%;background:var(--primary);border-radius:99px;transition:width .35s ease}
+
+/* ===== screen ===== */
+.screen{flex:1;display:flex;flex-direction:column;padding:var(--s6) var(--s5) var(--s8);animation:rise .3s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}.progress i{transition:none}}
+.eyebrow{font-size:var(--text-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--primary);margin-bottom:var(--s2)}
+h1{font-family:var(--font-display);font-weight:600;font-size:var(--text-2xl);line-height:1.12;letter-spacing:-.01em;margin-bottom:var(--s3)}
+h2{font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);line-height:1.18;letter-spacing:-.005em;margin-bottom:var(--s2)}
+h3{font-family:var(--font-display);font-weight:600;font-size:var(--text-lg);margin-bottom:var(--s3)}
+.sub{color:var(--muted-foreground);font-size:var(--text-base);margin-bottom:var(--s5)}
+.caption{font-size:var(--text-sm);color:var(--muted-foreground)}
+
+/* ===== shadcn component recipes ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:0;border-radius:var(--radius);background:var(--primary);color:var(--primary-foreground);font:inherit;font-weight:600;font-size:var(--text-md);cursor:pointer;box-shadow:var(--shadow-md);transition:background .15s,transform .06s}
+.btn:hover{background:var(--primary-hover)}
+.btn:active{transform:scale(.985)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.btn-ghost{background:transparent;color:var(--muted-foreground);box-shadow:none;height:44px;font-weight:600}
+.btn-ghost:hover{background:var(--muted)}
+.mt-auto{margin-top:auto}
+.mt{margin-top:var(--s5)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.badge{display:inline-flex;align-items:center;border-radius:99px;padding:4px 10px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.badge-accent{background:var(--accent);color:#fff}
+
+/* options */
+.opts{display:flex;flex-direction:column;gap:var(--s3)}
+.opt{display:grid;grid-template-columns:28px 1fr 22px;align-items:center;gap:var(--s3);width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px var(--s4);font:inherit;font-size:var(--text-md);font-weight:500;color:var(--foreground);cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color .15s,background .15s,transform .06s}
+.opt:active{transform:scale(.985)}
+.opt:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.opt .ic{font-size:20px;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--muted-foreground);font-size:var(--text-sm);margin-top:2px}
+.opt.sel{border-color:var(--primary);background:var(--secondary)}
+.opt .tick{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--input);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.opt.sel .tick{background:var(--primary);border-color:var(--primary)}
+
+/* figure cards (illustrated) */
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.fig{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:0 0 var(--s3);text-align:center;cursor:pointer;font:inherit;overflow:hidden;box-shadow:var(--shadow-sm);transition:border-color .15s,box-shadow .15s}
+.fig .art{background:radial-gradient(120% 90% at 50% 0%,#fdeef3 0%,#f7dfe7 60%,#f2d3de 100%);margin-bottom:var(--s2)}
+.fig .art img{width:100%;height:150px;object-fit:cover;object-position:top;display:block}
+.fig .art .ill{padding:12px 0 4px}
+.fig svg{width:96px;height:168px;display:block;margin:0 auto}
+.fig.sel{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary),var(--shadow-md)}
+.fig b{font-size:var(--text-sm);font-weight:600}
+.fig:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+
+/* inputs */
+.field{background:var(--card);border:1px solid var(--input);border-radius:var(--radius);padding:6px var(--s4);display:flex;align-items:center;gap:var(--s3);box-shadow:var(--shadow-sm)}
+.field:focus-within{border-color:var(--ring);box-shadow:0 0 0 1px var(--ring)}
+.field input{border:0;outline:0;font:inherit;font-size:26px;font-weight:600;width:100%;padding:12px 0;color:var(--foreground);background:transparent;font-variant-numeric:tabular-nums}
+.field input::placeholder{color:#c9b9c2;font-weight:500}
+.unit{display:flex;gap:4px}
+.unit button{border:1px solid var(--border);background:var(--muted);border-radius:9px;font:inherit;font-size:var(--text-sm);font-weight:600;color:var(--muted-foreground);padding:8px 13px;cursor:pointer}
+.unit button.on{background:var(--foreground);color:#fff;border-color:var(--foreground)}
+.hint{margin-top:var(--s3);border-radius:10px;padding:12px 14px;font-size:var(--text-sm);line-height:1.5;display:none}
+.hint.ok{display:block;background:var(--accent-soft);color:#2e5a3e}
+.hint.warn{display:block;background:var(--warning-soft);color:var(--warning)}
+
+/* interstitial */
+.photo{width:100%;height:210px;object-fit:cover;border-radius:var(--radius);margin-bottom:var(--s5);background:var(--muted)}
+.statcard{display:grid;grid-template-columns:auto 1fr;gap:var(--s4);align-items:center;padding:var(--s4);margin-bottom:var(--s3)}
+.statcard .n{font-family:var(--font-display);font-size:30px;font-weight:600;color:var(--primary);white-space:nowrap}
+.statcard p{font-size:var(--text-sm);color:var(--muted-foreground)}
+
+/* loader */
+.loadwrap{flex:1;display:flex;flex-direction:column;justify-content:center}
+.lbar{margin-bottom:var(--s4)}
+.lbar .lt{display:flex;justify-content:space-between;font-size:var(--text-sm);font-weight:600;margin-bottom:6px}
+.lbar .lt span:last-child{color:var(--primary)}
+.lbar .tr{height:8px;background:var(--muted);border-radius:99px;overflow:hidden}
+.lbar .fl{height:100%;width:0%;background:var(--primary);border-radius:99px;transition:width .3s linear}
+
+/* modal */
+.veil{position:absolute;inset:0;background:rgba(43,32,51,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:var(--s6)}
+.veil.on{display:flex}
+.modal{background:var(--card);border-radius:16px;padding:var(--s6) var(--s5);width:100%;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.28);animation:rise .25s ease}
+.modal h3{margin-bottom:var(--s2)}
+.modal p{color:var(--muted-foreground);font-size:var(--text-sm);margin-bottom:var(--s4)}
+.modal .row{display:flex;gap:var(--s2)}
+.modal .row .btn{height:46px;font-size:var(--text-base);box-shadow:none}
+
+/* plan & chart */
+.chartbox{padding:var(--s4) var(--s3) var(--s2);margin-bottom:var(--s4)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-bottom:var(--s5)}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:var(--text-sm);color:var(--muted-foreground)}
+.chip b{color:var(--foreground);font-weight:600}
+.chip .ic{font-size:16px}
+
+/* scratch */
+.scratchwrap{position:relative;border-radius:var(--radius);overflow:hidden;margin:var(--s2) 0 var(--s5);box-shadow:var(--shadow-md)}
+.prize{background:linear-gradient(135deg,#c73562 0%,#e08a3e 100%);color:#fff;text-align:center;padding:40px 20px}
+.prize .big{font-family:var(--font-display);font-size:54px;font-weight:600;line-height:1}
+.prize p{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:var(--text-xs);margin-top:var(--s2);opacity:.92}
+#foil{position:absolute;inset:0;touch-action:none;cursor:grab}
+
+/* paywall */
+.sticky-offer{position:sticky;top:64px;z-index:15;display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--s3);background:var(--foreground);color:#fff;border-radius:var(--radius);padding:12px var(--s4);margin-bottom:var(--s5);box-shadow:var(--shadow-md)}
+.sticky-offer b{font-size:var(--text-sm);font-weight:600}
+.sticky-offer .t{font-family:var(--font-display);font-size:22px;color:#f0b269}
+.pcard{padding:var(--s4);margin-bottom:var(--s5)}
+.pcard .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s2)}
+.pcard .goal{font-family:var(--font-display);font-size:21px;font-weight:600}
+.pcard .date{font-size:var(--text-sm);color:var(--muted-foreground);font-weight:600}
+.plans{display:flex;flex-direction:column;gap:var(--s3);margin-bottom:var(--s2)}
+.plan{position:relative;display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:var(--s3);background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:var(--s4);cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color .15s,background .15s}
+.plan .rad{width:20px;height:20px;border-radius:50%;border:2px solid var(--input)}
+.plan.sel{border-color:var(--primary);background:var(--secondary)}
+.plan.sel .rad{border-color:var(--primary);background:radial-gradient(circle,var(--primary) 45%,transparent 50%)}
+.plan .nm{font-weight:600;font-size:var(--text-base)}
+.plan .prices{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.plan .old{color:var(--muted-foreground);text-decoration:line-through;font-size:var(--text-sm)}
+.plan .new{font-weight:600;font-size:var(--text-sm)}
+.plan .pd{text-align:right}
+.plan .pd .v{font-family:var(--font-display);font-size:22px;font-weight:600}
+.plan .pd .l{font-size:10.5px;color:var(--muted-foreground);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.plan .ribbon{position:absolute;top:-9px;right:14px}
+.paysec{margin-top:var(--s8)}
+.blist{list-style:none}
+.blist li{display:grid;grid-template-columns:20px 1fr;gap:var(--s3);padding:10px 0;font-size:var(--text-base);border-bottom:1px dashed var(--border)}
+.blist li:last-child{border:0}
+.blist .ck{color:var(--accent);font-weight:700}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-bottom:var(--s2)}
+.bacard{padding:0 0 var(--s3);text-align:center;overflow:hidden}
+.bacard .art{background:radial-gradient(120% 90% at 50% 0%,#fdeef3,#f2d3de);margin-bottom:var(--s2)}
+.bacard .art img{width:100%;height:130px;object-fit:cover;object-position:top;display:block}
+.bacard .art .ill{padding:10px 0 2px}
+.bacard svg{width:64px;height:120px}
+.bacard b{display:block;font-size:var(--text-sm);font-weight:600}
+.bacard span{font-size:12px;color:var(--muted-foreground);display:block;padding:0 10px}
+.tcard{padding:var(--s4);margin-bottom:var(--s3)}
+.tcard .th{display:grid;grid-template-columns:42px 1fr;gap:var(--s3);align-items:center;margin-bottom:var(--s2)}
+.tcard img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--muted)}
+.tcard b{font-size:var(--text-sm);display:block}
+.tcard .stars{color:#e08a3e;font-size:12px;letter-spacing:2px}
+.tcard p{font-size:var(--text-sm);color:var(--muted-foreground)}
+.rates{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-top:var(--s3)}
+.rate{padding:var(--s4);text-align:center}
+.rate .n{font-family:var(--font-display);font-size:24px;font-weight:600}
+.rate span{font-size:var(--text-xs);color:var(--muted-foreground);font-weight:600}
+.guar{display:grid;grid-template-columns:auto 1fr;gap:var(--s3);background:var(--accent-soft);border-radius:var(--radius);padding:var(--s4);margin-top:var(--s4)}
+.guar .ic{font-size:22px}
+.guar b{display:block;margin-bottom:4px;color:#2e5a3e;font-size:var(--text-base)}
+.guar p{font-size:var(--text-sm);color:#3d6049}
+.fine{font-size:var(--text-xs);color:var(--muted-foreground);line-height:1.6;margin-top:var(--s4)}
+.summary{padding:var(--s4);margin-bottom:var(--s4);font-size:var(--text-sm)}
+.summary .r{display:flex;justify-content:space-between;padding:5px 0}
+.summary .tot{border-top:1px solid var(--border);margin-top:6px;padding-top:10px;font-weight:600;font-size:var(--text-base)}
+.upsell{display:grid;grid-template-columns:auto 1fr;gap:var(--s3);align-items:start;background:var(--warning-soft);border-radius:10px;padding:var(--s3);margin-bottom:var(--s4);font-size:var(--text-sm);cursor:pointer}
+.upsell input{margin-top:3px;accent-color:var(--primary);width:17px;height:17px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="topbar" id="topbar">
+    <div class="topbar-row">
+      <button class="back" id="backBtn" aria-label="Go back">&#8592; Back</button>
+      <div class="brand">homefit<span>.</span></div>
+      <div class="stepcount num" id="stepcount"></div>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="pbar"></i></div>
+  </div>
+  <div id="app"></div>
+  <div class="veil" id="veil"></div>
+</div>
+<script>
+/* ============ state ============ */
+const S = { i:0, a:{}, wUnit:'kg', hUnit:'cm' };
+const $ = s => document.querySelector(s);
+
+/* ============ illustrated figures ============ */
+let figN=0;
+function figure(sh,wa,hip,tone){
+  const c=60, id='fg'+(++figN);
+  const stops = tone==='deep'
+    ? ['#dd6d97','#a92650'] : ['#ecb9cd','#cf6e93'];
+  const hair='#43304e';
+  const torso=`M ${c-9} 48 C ${c-sh} 53 ${c-sh} 64 ${c-sh} 76 C ${c-sh} 90 ${c-wa} 95 ${c-wa} 107 C ${c-wa} 121 ${c-hip} 126 ${c-hip} 142 C ${c-hip} 152 ${c-hip+4} 158 ${c} 160 C ${c+hip-4} 158 ${c+hip} 152 ${c+hip} 142 C ${c+hip} 126 ${c+wa} 121 ${c+wa} 107 C ${c+wa} 95 ${c+sh} 90 ${c+sh} 76 C ${c+sh} 64 ${c+sh} 53 ${c+9} 48 Z`;
+  const legL=`M ${c-hip+2} 146 C ${c-hip} 175 ${c-14} 198 ${c-12} 220 L ${c-3} 220 C ${c-3} 194 ${c-4} 168 ${c-4} 150 Z`;
+  const legR=`M ${c+hip-2} 146 C ${c+hip} 175 ${c+14} 198 ${c+12} 220 L ${c+3} 220 C ${c+3} 194 ${c+4} 168 ${c+4} 150 Z`;
+  return `<svg viewBox="0 0 120 240" aria-hidden="true">
+    <defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="232">
+      <stop offset="0" stop-color="${stops[0]}"/><stop offset="1" stop-color="${stops[1]}"/>
+    </linearGradient></defs>
+    <ellipse cx="60" cy="228" rx="30" ry="6" fill="rgba(67,48,78,.10)"/>
+    <path d="${legL}" fill="url(#${id})"/><path d="${legR}" fill="url(#${id})"/>
+    <ellipse cx="${c-8}" cy="222" rx="8" ry="4" fill="url(#${id})"/>
+    <ellipse cx="${c+8}" cy="222" rx="8" ry="4" fill="url(#${id})"/>
+    <rect x="56" y="38" width="8" height="12" rx="3.5" fill="url(#${id})"/>
+    <path d="${torso}" fill="url(#${id})"/>
+    <circle cx="60" cy="27" r="13" fill="url(#${id})"/>
+    <path d="M 46.5 27 A 13.5 13.5 0 0 1 73.5 27 L 73.5 22 A 13.5 13.5 0 0 0 46.5 22 Z" fill="${hair}"/>
+    <path d="M 46.5 27 A 13.5 13.5 0 1 1 73.5 27" fill="none" stroke="${hair}" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="52 100"/>
+    <circle cx="77" cy="15" r="6.5" fill="${hair}"/>
+  </svg>`;
+}
+/* ============ photo config ============
+   Paste your image URLs here (AI-generated or licensed stock).
+   Any slot left empty or failing to load falls back to the built-in
+   illustration automatically, so the funnel never shows a broken image. */
+const PHOTOS = {
+  body_now: [
+    './img/slim_now.png',
+    './img/midsize_now.png',
+    './img/curvy_now.png',
+    './img/fuller_now.png'
+  ],
+  body_dream: [
+    './img/lean_dream.png',
+    './img/toned_dream.png',
+    './img/fit_dream.png',
+    './img/soft_dream.png'
+  ],
+  before:'./img/before_paywall.png',
+  after:'./img/after_paywall.png'
+};
+const FIGS_NOW=[
+  {v:'Slim', p:PHOTOS.body_now[0], f:()=>figure(15,11,16)},
+  {v:'Mid-size', p:PHOTOS.body_now[1], f:()=>figure(17,13.5,19)},
+  {v:'Curvy', p:PHOTOS.body_now[2], f:()=>figure(19,15,23)},
+  {v:'Fuller figure', p:PHOTOS.body_now[3], f:()=>figure(22,19,26)}
+];
+const FIGS_DREAM=[
+  {v:'Lean & light', p:PHOTOS.body_dream[0], f:()=>figure(15,10,15.5)},
+  {v:'Toned & defined', p:PHOTOS.body_dream[1], f:()=>figure(16.5,11,17)},
+  {v:'Fit & strong', p:PHOTOS.body_dream[2], f:()=>figure(18,12,18)},
+  {v:'Soft & healthy', p:PHOTOS.body_dream[3], f:()=>figure(18,14,21)}
+];
+
+/* ============ steps ============ */
+const steps = [
+{ type:'intro' },
+{ type:'single', key:'age_range', eyebrow:'About you', q:'How old are you?', sub:'Your plan starts with your age — metabolism and recovery change how we build your workouts.', opts:[
+  {t:'18–25',i:'🌱'},{t:'26–35',i:'🌸'},{t:'36–45',i:'🌷'},{t:'46+',i:'🌻'}]},
+{ type:'figs', key:'body_now', eyebrow:'Your goal', q:'Which body is closest to yours today?', sub:'Be honest — nobody sees this but your plan.', figs:FIGS_NOW },
+{ type:'figs', key:'body_dream', eyebrow:'Your goal', q:'And which one do you want to see in the mirror?', sub:'This becomes the target your plan works toward.', figs:FIGS_DREAM },
+{ type:'multi', key:'zones', eyebrow:'Your goal', q:'Which areas bother you most?', sub:'Pick as many as you like. Your workouts will spend extra time here.', opts:[
+  {t:'Belly',i:'🎯'},{t:'Waist',i:'⏳'},{t:'Thighs',i:'🦵'},{t:'Glutes',i:'🍑'},{t:'Arms',i:'💪'},{t:'Full body',i:'✨'}]},
+{ type:'single', key:'motivation', eyebrow:'Your goal', q:'What would losing weight change most for you?', sub:'', opts:[
+  {t:'Feeling confident in my clothes again',i:'👗'},
+  {t:'More energy for my day',i:'⚡'},
+  {t:'Looking my best for an upcoming event',i:'📅'},
+  {t:'Long-term health',i:'❤️'}]},
+{ type:'single', key:'tries', eyebrow:'Your story', q:'How many times have you tried to lose weight before?', sub:'Past attempts are data, not failures. They tell us what to avoid.', opts:[
+  {t:'This is my first real try',i:'🐣'},{t:'2–3 times',i:'🔁'},{t:'More times than I can count',i:'😅'}]},
+{ type:'single', key:'derailed', eyebrow:'Your story', q:'What derailed you last time?', sub:'', opts:[
+  {t:'Life got busy — no time',i:'⏰'},
+  {t:'Results came too slowly',i:'🐢'},
+  {t:'The diet was too strict',i:'🚫'},
+  {t:'I lost motivation on my own',i:'😞'}]},
+{ type:'single', key:'lastshape', eyebrow:'Your story', q:'When did you last feel truly in shape?', sub:'', opts:[
+  {t:'Less than a year ago',i:'🗓️'},{t:'1–3 years ago',i:'📆'},{t:'Before my kids were born',i:'👶'},{t:'Honestly, I can\u2019t remember',i:'💭'}]},
+{ type:'single', key:'food_emotion', eyebrow:'Your story', q:'When you\u2019re stressed or tired, what happens with food?', sub:'', opts:[
+  {t:'I reach for comfort food',i:'🍫'},{t:'I skip meals, then overeat later',i:'🌀'},{t:'I snack without noticing',i:'🍪'},{t:'My eating stays steady',i:'🧘'}]},
+{ type:'single', key:'energy', eyebrow:'Your story', q:'How is your energy through the day?', sub:'', opts:[
+  {t:'I crash by mid-afternoon',i:'🔋'},{t:'Low in the morning, better later',i:'🌙'},{t:'Fine, but I\u2019d like more',i:'🙂'},{t:'Pretty stable',i:'☀️'}]},
+{ type:'single', key:'consistency', eyebrow:'Your story', q:'\u201cI know what to do — I just can\u2019t stay consistent.\u201d', sub:'How true does that feel?', opts:[
+  {t:'That\u2019s me exactly',i:'🎯'},{t:'Somewhat true',i:'🤏'},{t:'Not really — I need to know what to do',i:'🗺️'}]},
+{ type:'single', key:'minutes', eyebrow:'Your routine', q:'How many minutes a day can you honestly give?', sub:'Honest beats ambitious. A plan you can keep is the one that works.', opts:[
+  {t:'10–15 minutes',i:'⏱️',s:'Short and sharp'},{t:'15–25 minutes',i:'⏲️',s:'The sweet spot'},{t:'25–40 minutes',i:'🕰️',s:'When life allows'}]},
+{ type:'single', key:'space', eyebrow:'Your routine', q:'How much space do you have at home?', sub:'', opts:[
+  {t:'A mat-sized corner',i:'📐'},{t:'Room to move around',i:'🛋️'},{t:'I\u2019d rather train outdoors sometimes',i:'🌳'}]},
+{ type:'multi', key:'equipment', eyebrow:'Your routine', q:'Any equipment at home?', sub:'None needed — your body is the equipment. But we\u2019ll use what you have.', opts:[
+  {t:'Nothing at all',i:'🙌'},{t:'A yoga mat',i:'🧘'},{t:'Resistance bands',i:'🎗️'},{t:'A pair of dumbbells',i:'🏋️'}]},
+{ type:'single', key:'stairs', eyebrow:'Your routine', q:'After three flights of stairs, you feel…', sub:'A quick way to place your starting level — no judgment.', opts:[
+  {t:'Out of breath, need a pause',i:'😮‍💨'},{t:'Breathing hard but fine',i:'😤'},{t:'Barely notice it',i:'😎'}]},
+{ type:'single', key:'activity', eyebrow:'Your routine', q:'What does a typical day look like?', sub:'', opts:[
+  {t:'Mostly sitting — desk or driving',i:'💻'},{t:'On my feet a lot',i:'🚶‍♀️'},{t:'Physically demanding days',i:'🏃‍♀️'}]},
+{ type:'inter', img:'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=80',
+  h:'You\u2019re in the right place', body:'Busy days, home workouts, no equipment — that\u2019s exactly who HomeFit is built for. Your answers so far match the profile of our most successful members.',
+  stat:'87%', statp:'of members with a schedule like yours were still training in week 8 — because the plan fits the life, not the other way around.' },
+{ type:'multi', key:'meals', eyebrow:'Your food', q:'Which meals do you actually love?', sub:'Your menu is built from food you enjoy — that\u2019s why it holds.', opts:[
+  {t:'Pasta & risotto',i:'🍝'},{t:'Chicken & fish',i:'🍗'},{t:'Salads & bowls',i:'🥗'},{t:'Eggs & breakfast food',i:'🍳'},{t:'Something sweet',i:'🍰'},{t:'Bread & cheese',i:'🥖'}]},
+{ type:'multi', key:'avoid', eyebrow:'Your food', q:'Anything you don\u2019t eat?', sub:'We\u2019ll keep it off your menu completely.', opts:[
+  {t:'Meat',i:'🥩'},{t:'Dairy',i:'🥛'},{t:'Gluten',i:'🌾'},{t:'Seafood',i:'🦐'},{t:'Nothing — I eat everything',i:'✅'}]},
+{ type:'single', key:'cooking', eyebrow:'Your food', q:'How much time are you willing to spend cooking?', sub:'', opts:[
+  {t:'Under 15 minutes',i:'⚡',s:'Quick assembly meals'},{t:'Up to 30 minutes',i:'🍳',s:'Simple home cooking'},{t:'I enjoy cooking — take your time',i:'👩‍🍳'}]},
+{ type:'single', key:'water', eyebrow:'Your food', q:'How much water do you drink a day?', sub:'', opts:[
+  {t:'A couple of glasses',i:'🥛'},{t:'Around a litre',i:'💧'},{t:'1.5 litres or more',i:'🌊'},{t:'Mostly coffee, honestly',i:'☕'}]},
+{ type:'single', key:'snacking', eyebrow:'Your food', q:'When do you usually snack?', sub:'', opts:[
+  {t:'Late in the evening',i:'🌙'},{t:'Between meals at work',i:'🖥️'},{t:'While cooking or watching TV',i:'📺'},{t:'I rarely snack',i:'🙅‍♀️'}]},
+{ type:'inter', img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80',
+  h:'Keep eating what you love', body:'No calorie math, no weighing every portion, no banned-food lists. Your menu is built from the meals you just picked — portioned for weight loss, ready in the time you gave us.',
+  stat:'0', statp:'foods are banned on your plan. Restriction is why diets break; yours is built not to.' },
+{ type:'input', key:'height', eyebrow:'Your numbers', q:'Your height', sub:'Four quick numbers calibrate your plan and daily menu. Never shared, never shown.', mode:'height' },
+{ type:'input', key:'weight', eyebrow:'Your numbers', q:'Your current weight', sub:'', mode:'weight' },
+{ type:'input', key:'target', eyebrow:'Your numbers', q:'Your goal weight', sub:'', mode:'target' },
+{ type:'input', key:'age', eyebrow:'Your numbers', q:'Your exact age', sub:'Age fine-tunes calories and recovery time between workouts.', mode:'age' },
+{ type:'single', key:'event', eyebrow:'Your date', q:'Is there a moment you want to be ready for?', sub:'A real date beats vague motivation — your plan will count down to it.', opts:[
+  {t:'A vacation',i:'🏖️'},{t:'A wedding',i:'💍'},{t:'My birthday',i:'🎂'},{t:'A reunion or big event',i:'🥂'},{t:'No specific event',i:'🌿'}]},
+{ type:'date', key:'event_date', eyebrow:'Your date', q:'When is it?', sub:'We\u2019ll build the plan to peak right on time.' },
+{ type:'name', key:'name', eyebrow:'Almost there', q:'What should we call you?', sub:'Your plan is personal — it should greet you by name.' },
+{ type:'loader' },
+{ type:'plan' },
+{ type:'scratch' },
+{ type:'paywall' }
+];
+const QUIZ_STEPS = 30;
+</script>
+<script>
+/* ============ helpers ============ */
+const app = $('#app'), veil = $('#veil');
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function kg(){ return S.a.weight||70 } function tgt(){ return S.a.target||kg()-8 }
+function fmtDate(d){ return d.toLocaleDateString('en-US',{month:'short',day:'numeric'}) }
+function planDate(){
+  if(S.a.event_date){ const d=new Date(S.a.event_date); if(!isNaN(d)) return d; }
+  const d=new Date(); d.setDate(d.getDate()+84); return d;
+}
+function toLb(k){return Math.round(k*2.20462)}
+function wLabel(k){ return S.wUnit==='kg'? k+' kg' : toLb(k)+' lb' }
+
+/* ============ progress / nav ============ */
+function setProgress(){
+  const st=steps[S.i];
+  const isQuiz = S.i>=1 && S.i<=QUIZ_STEPS;
+  $('#stepcount').textContent = isQuiz? `${S.i} / ${QUIZ_STEPS}` : '';
+  $('#pbar').style.width = (S.i===0?0: Math.min(100, S.i/QUIZ_STEPS*100))+'%';
+  $('#backBtn').style.visibility = (S.i>0 && !['loader','plan','paywall'].includes(st.type))? 'visible':'hidden';
+}
+function go(n){
+  const st=steps[n];
+  if(st && st.type==='date' && S.a.event==='No specific event'){ n += (n>S.i?1:-1); }
+  S.i=Math.max(0,Math.min(steps.length-1,n));
+  render();
+  window.scrollTo({top:0});
+}
+$('#backBtn').onclick=()=>go(S.i-1);
+
+/* ============ renderers ============ */
+function render(){
+  setProgress();
+  const st=steps[S.i];
+  const R={intro:rIntro,single:rSingle,multi:rMulti,figs:rFigs,inter:rInter,input:rInput,date:rDate,name:rName,loader:rLoader,plan:rPlan,scratch:rScratch,paywall:rPaywall};
+  app.innerHTML=''; R[st.type](st);
+}
+
+function rIntro(){
+  app.innerHTML=`<div class="screen">
+    <img class="photo" src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80" alt="Woman working out at home on a mat" onerror="this.style.display='none'">
+    <div class="eyebrow">1-minute quiz</div>
+    <h1>Lose weight at home. No gym, no equipment, no calorie math.</h1>
+    <p class="sub">Answer 30 quick questions and get a plan built around your body, your schedule and the food you already love. 15–20 minutes a day is enough.</p>
+    <button class="btn" onclick="go(1)">Build my plan</button>
+    <p class="caption" style="text-align:center;margin-top:var(--s3)">Takes about a minute &middot; Your answers stay private</p>
+  </div>`;
+}
+
+function optBtn(o,selArr){
+  const sel = selArr && selArr.includes(o.t)?' sel':'';
+  return `<button class="opt${sel}" data-v="${esc(o.t)}"><span class="ic">${o.i||''}</span><span>${esc(o.t)}${o.s?`<small>${esc(o.s)}</small>`:''}</span><span class="tick">✓</span></button>`;
+}
+function rSingle(st){
+  app.innerHTML=`<div class="screen">
+    <div class="eyebrow">${st.eyebrow}</div><h2>${st.q}</h2>${st.sub?`<p class="sub">${st.sub}</p>`:'<div style="height:var(--s3)"></div>'}
+    <div class="opts">${st.opts.map(o=>optBtn(o)).join('')}</div></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel'); S.a[st.key]=b.dataset.v;
+    setTimeout(()=>go(S.i+1),260);
+  });
+}
+function rMulti(st){
+  S.a[st.key]=S.a[st.key]||[];
+  app.innerHTML=`<div class="screen">
+    <div class="eyebrow">${st.eyebrow}</div><h2>${st.q}</h2>${st.sub?`<p class="sub">${st.sub}</p>`:''}
+    <div class="opts">${st.opts.map(o=>optBtn(o,S.a[st.key])).join('')}</div>
+    <button class="btn mt" id="cont" ${S.a[st.key].length? '':'disabled'}>Continue</button></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v, arr=S.a[st.key];
+    const ix=arr.indexOf(v); ix>-1? arr.splice(ix,1):arr.push(v);
+    b.classList.toggle('sel'); $('#cont').disabled=!arr.length;
+  });
+  $('#cont').onclick=()=>go(S.i+1);
+}
+function artHTML(p,ill){
+  return `<div class="art">${p?`<img src="${p}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="ill" style="display:none">${ill}</div>`:`<div class="ill">${ill}</div>`}</div>`;
+}
+function rFigs(st){
+  app.innerHTML=`<div class="screen">
+    <div class="eyebrow">${st.eyebrow}</div><h2>${st.q}</h2><p class="sub">${st.sub}</p>
+    <div class="figs">${st.figs.map(f=>`<button class="fig" data-v="${esc(f.v)}">${artHTML(f.p,f.f())}<b>${esc(f.v)}</b></button>`).join('')}</div></div>`;
+  app.querySelectorAll('.fig').forEach(b=>b.onclick=()=>{
+    app.querySelectorAll('.fig').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel'); S.a[st.key]=b.dataset.v;
+    setTimeout(()=>go(S.i+1),260);
+  });
+}
+function rInter(st){
+  app.innerHTML=`<div class="screen">
+    <img class="photo" src="${st.img}" alt="" onerror="this.style.display='none'">
+    <h2>${st.h}</h2><p class="sub">${st.body}</p>
+    <div class="card statcard"><div class="n">${st.stat}</div><p>${st.statp}</p></div>
+    <button class="btn mt">Continue</button></div>`;
+  app.querySelector('.btn').onclick=()=>go(S.i+1);
+}
+
+/* ---- numeric inputs ---- */
+function rInput(st){
+  const m=st.mode;
+  const cfg={
+    height:{ph:'165',units:['cm','ft'],cur:()=>S.hUnit,set:v=>S.hUnit=v},
+    weight:{ph:'72',units:['kg','lb'],cur:()=>S.wUnit,set:v=>S.wUnit=v},
+    target:{ph:'62',units:['kg','lb'],cur:()=>S.wUnit,set:v=>S.wUnit=v},
+    age:{ph:'34',units:[],cur:()=>'',set:()=>{}}
+  }[m];
+  app.innerHTML=`<div class="screen">
+    <div class="eyebrow">${st.eyebrow}</div><h2>${st.q}</h2>${st.sub?`<p class="sub">${st.sub}</p>`:'<div style="height:var(--s2)"></div>'}
+    <div class="field">
+      <input id="num" inputmode="decimal" placeholder="${cfg.ph}" aria-label="${st.q}">
+      ${cfg.units.length?`<span class="unit">${cfg.units.map(u=>`<button data-u="${u}" class="${cfg.cur()===u?'on':''}">${u}</button>`).join('')}</span>`:''}
+    </div>
+    <div class="hint" id="hint"></div>
+    <button class="btn mt" id="cont" disabled>Continue</button></div>`;
+  const inp=$('#num'), hint=$('#hint'), cont=$('#cont');
+  const PH={height:{cm:'165',ft:'5.5'},weight:{kg:'72',lb:'159'},target:{kg:'62',lb:'137'}};
+  app.querySelectorAll('.unit button').forEach(b=>b.onclick=()=>{
+    cfg.set(b.dataset.u);
+    app.querySelectorAll('.unit button').forEach(x=>x.classList.toggle('on',x===b));
+    inp.value=''; hint.className='hint'; cont.disabled=true;
+    if(PH[m]) inp.placeholder=PH[m][b.dataset.u];
+  });
+  function toKg(v){ return S.wUnit==='kg'? v : v/2.20462 }
+  function toCm(v){ return S.hUnit==='cm'? v : v*30.48 }
+  inp.oninput=()=>{
+    const v=parseFloat(inp.value.replace(',','.'));
+    hint.className='hint'; cont.disabled=true;
+    if(!v||v<=0) return;
+    if(m==='height'){ const cm=toCm(v);
+      if(cm<130||cm>210){hint.className='hint warn';hint.innerHTML='That looks off — double-check the number and the unit.';return}
+      S.a.height=Math.round(cm); cont.disabled=false;
+    }
+    if(m==='weight'){ const k=toKg(v);
+      if(k<38||k>250){hint.className='hint warn';hint.innerHTML='That looks off — double-check the number and the unit.';return}
+      S.a.weight=Math.round(k*10)/10; cont.disabled=false;
+      if(S.a.height){ const bmi=(k/((S.a.height/100)**2)).toFixed(1);
+        hint.className='hint ok'; hint.innerHTML=`Your BMI is <b>${bmi}</b>. We\u2019ll use it to set a safe starting intensity — nothing more.`; }
+    }
+    if(m==='target'){ const k=toKg(v), w=S.a.weight||70;
+      if(k>=w){hint.className='hint warn';hint.innerHTML='Your goal should be below your current weight.';return}
+      if(k>=w*0.8){ S.a.target=Math.round(k*10)/10; cont.disabled=false;
+        const loss=Math.round((w-k)*10)/10;
+        hint.className='hint ok'; hint.innerHTML=`<b>−${wLabel(loss)}</b> is a realistic goal at a healthy pace of 0.5–1 kg a week. You can get there.`;}
+      else { const opt=Math.round(w*0.85);
+        hint.className='hint warn'; hint.innerHTML=`That\u2019s a big cut for one push. Aim for <b>${wLabel(opt)}</b> first — you can set a new goal the day you reach it. Tap Continue to accept ${wLabel(opt)}, or adjust.`;
+        S.a.target=opt; cont.disabled=false;}
+    }
+    if(m==='age'){ if(v<16||v>90){hint.className='hint warn';hint.innerHTML='Please enter your real age (16–90).';return}
+      S.a.age=Math.round(v); cont.disabled=false; }
+  };
+  cont.onclick=()=>go(S.i+1);
+  inp.focus();
+}
+function rDate(st){
+  const min=new Date(); min.setDate(min.getDate()+21);
+  const max=new Date(); max.setFullYear(max.getFullYear()+1);
+  const iso=d=>d.toISOString().slice(0,10);
+  app.innerHTML=`<div class="screen">
+    <div class="eyebrow">${st.eyebrow}</div><h2>${st.q}</h2><p class="sub">${st.sub}</p>
+    <div class="field"><input type="date" id="dt" min="${iso(min)}" max="${iso(max)}" style="font-size:19px"></div>
+    <div class="hint" id="hint"></div>
+    <button class="btn mt" id="cont" disabled>Continue</button></div>`;
+  $('#dt').oninput=e=>{
+    const d=new Date(e.target.value); const ok=!isNaN(d)&&d>=min;
+    $('#cont').disabled=!ok;
+    if(ok){ S.a.event_date=e.target.value;
+      const wks=Math.round((d-new Date())/6048e5);
+      const h=$('#hint'); h.className='hint ok';
+      h.innerHTML=`<b>${wks} weeks</b> out — enough time for visible change without crash-dieting. Good timing.`;}
+  };
+  $('#cont').onclick=()=>go(S.i+1);
+}
+function rName(st){
+  app.innerHTML=`<div class="screen">
+    <div class="eyebrow">${st.eyebrow}</div><h2>${st.q}</h2><p class="sub">${st.sub}</p>
+    <div class="field"><input id="nm" placeholder="Your first name" maxlength="20" style="font-size:20px"></div>
+    <button class="btn mt" id="cont" disabled>See my plan</button>
+    <button class="btn btn-ghost" id="skip">Skip for now</button></div>`;
+  $('#nm').oninput=e=>{ $('#cont').disabled=!e.target.value.trim() };
+  $('#cont').onclick=()=>{ S.a.name=$('#nm').value.trim(); go(S.i+1) };
+  $('#skip').onclick=()=>{ S.a.name=''; go(S.i+1) };
+}
+
+/* ---- loader with pop-up questions ---- */
+const POPUPS=[
+  {q:'Do you tend to finish what you start?',a:['Usually, yes','Only with support']},
+  {q:'Would a gentle daily nudge help you stay on track?',a:['Yes, remind me','I\u2019ll manage myself']},
+  {q:'Busy days happen. Want 5-minute backup workouts for them?',a:['Smart — add them','No need']}
+];
+function rLoader(){
+  const cats=['Analyzing your answers','Building your workout split','Composing your menu','Calibrating weekly targets'];
+  app.innerHTML=`<div class="screen"><div class="loadwrap">
+    <h2 style="text-align:center;margin-bottom:var(--s1)">Building your plan${S.a.name?', '+esc(S.a.name):''}…</h2>
+    <p class="sub" style="text-align:center">One plan, four moving parts. Almost there.</p>
+    ${cats.map((c,i)=>`<div class="lbar"><div class="lt"><span>${c}</span><span class="num" id="p${i}">0%</span></div><div class="tr"><div class="fl" id="f${i}"></div></div></div>`).join('')}
+  </div></div>`;
+  const popped=[false,false,false];
+  function run(bar,val){
+    const t=setInterval(()=>{
+      val+=Math.random()*7+3; if(val>=100) val=100;
+      $('#f'+bar).style.width=val+'%'; $('#p'+bar).textContent=Math.round(val)+'%';
+      if(bar<3 && !popped[bar] && val>55){ popped[bar]=true; clearInterval(t); popup(bar,()=>run(bar,val)); return; }
+      if(val===100){ clearInterval(t); bar++;
+        if(bar===cats.length){ setTimeout(()=>go(S.i+1),500); } else run(bar,0); }
+    },90);
+  }
+  run(0,0);
+  function popup(n,done){
+    const p=POPUPS[n];
+    veil.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><h3>${p.q}</h3>
+      <div class="row">${p.a.map(a=>`<button class="btn">${a}</button>`).join('')}</div></div>`;
+    veil.classList.add('on');
+    veil.querySelectorAll('button').forEach(b=>b.onclick=()=>{veil.classList.remove('on');done()});
+  }
+}
+
+/* ---- chart: fixed layout, no overlapping labels ---- */
+function chartSVG(){
+  const w=kg(), t=tgt(), d=planDate();
+  const wks=Math.max(4,Math.round((d-new Date())/6048e5));
+  const X0=24,X1=316,Y0=54,Y1=132;
+  const pts=[]; const N=6;
+  for(let i=0;i<=N;i++){ const p=i/N;
+    const ease=1-Math.pow(1-p,1.8);
+    pts.push([X0+(X1-X0)*p, Y0+(Y1-Y0)*ease]); }
+  const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=path+` L ${X1} 150 L ${X0} 150 Z`;
+  const mk=pts[2]; /* week-3 marker at p=1/3 */
+  return `<svg viewBox="0 0 340 188" style="width:100%;display:block" role="img" aria-label="Projected weight from ${wLabel(w)} now to ${wLabel(t)} by ${fmtDate(d)}" font-family="Inter,sans-serif">
+    <text x="${X0-8}" y="18" font-size="10" font-weight="700" letter-spacing="1.2" fill="#75647c">NOW</text>
+    <text x="${X0-8}" y="36" font-size="16" font-weight="700" fill="#2b2033">${wLabel(w)}</text>
+    <text x="${X1+8}" y="18" font-size="10" font-weight="700" letter-spacing="1.2" fill="#c73562" text-anchor="end">GOAL</text>
+    <text x="${X1+8}" y="36" font-size="16" font-weight="700" fill="#c73562" text-anchor="end">${wLabel(t)}</text>
+    <line x1="${X0-8}" y1="${Y0}" x2="${X1+8}" y2="${Y0}" stroke="#f0e6e0" stroke-width="1"/>
+    <line x1="${X0-8}" y1="${(Y0+Y1)/2}" x2="${X1+8}" y2="${(Y0+Y1)/2}" stroke="#f0e6e0" stroke-width="1"/>
+    <path d="${area}" fill="#f8e6ee"/>
+    <line x1="${X0-8}" y1="${Y1}" x2="${X1+8}" y2="${Y1}" stroke="#4f7f5e" stroke-dasharray="4 4" stroke-width="1"/>
+    <path d="${path}" fill="none" stroke="#c73562" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="${X0}" cy="${Y0}" r="4.5" fill="#2b2033"/>
+    <circle cx="${mk[0].toFixed(1)}" cy="${mk[1].toFixed(1)}" r="4" fill="#e08a3e"/>
+    <circle cx="${X1}" cy="${Y1}" r="5.5" fill="#c73562"/>
+    <text x="${(mk[0]+12).toFixed(1)}" y="${(mk[1]-10).toFixed(1)}" font-size="11" font-weight="600" fill="#b9691f">First visible results · week 3</text>
+    <text x="${X0-8}" y="172" font-size="11" fill="#75647c">Today</text>
+    <text x="${X1+8}" y="172" font-size="11" fill="#75647c" text-anchor="end">${fmtDate(d)} · ${wks} wks</text>
+  </svg>`;
+}
+function rPlan(){
+  const n=S.a.name?esc(S.a.name)+', ':'';
+  const mins=(S.a.minutes||'15–25 minutes').split(' ')[0];
+  const zone=(S.a.zones&&S.a.zones[0])||'Full body';
+  app.innerHTML=`<div class="screen">
+    <div class="eyebrow">Your plan is ready</div>
+    <h2>${n}here\u2019s your path to ${wLabel(tgt())}</h2>
+    <p class="sub">Built from your 30 answers — your pace, your kitchen, your living room.</p>
+    <div class="card chartbox">${chartSVG()}</div>
+    <div class="chips">
+      <span class="chip"><span class="ic">🏠</span><span><b>Home workouts</b><br>bodyweight only</span></span>
+      <span class="chip"><span class="ic">⏱️</span><span><b>${mins} min</b><br>a day</span></span>
+      <span class="chip"><span class="ic">🎯</span><span><b>${esc(zone)}</b><br>extra focus</span></span>
+      <span class="chip"><span class="ic">🍽️</span><span><b>No counting</b><br>meals you love</span></span>
+    </div>
+    <button class="btn">Claim my plan</button></div>`;
+  app.querySelector('.btn').onclick=()=>go(S.i+1);
+}
+
+/* ---- scratch card ---- */
+function rScratch(){
+  app.innerHTML=`<div class="screen">
+    <div class="eyebrow">You\u2019ve earned this</div>
+    <h2>30 questions answered. One reward unlocked.</h2>
+    <p class="sub">Scratch the card to reveal your personal discount — it applies automatically on the next screen.</p>
+    <div class="scratchwrap">
+      <div class="prize"><div class="big">−61%</div><p>Your personal discount</p></div>
+      <canvas id="foil"></canvas>
+    </div>
+    <button class="btn" id="toPay" disabled>Apply my discount</button>
+    <button class="btn btn-ghost" id="reveal">Reveal without scratching</button></div>`;
+  const wrap=app.querySelector('.scratchwrap'), cv=$('#foil'), ctx=cv.getContext('2d');
+  function size(){ cv.width=wrap.clientWidth; cv.height=wrap.clientHeight;
+    const g=ctx.createLinearGradient(0,0,cv.width,cv.height);
+    g.addColorStop(0,'#c4b0c6'); g.addColorStop(.5,'#e5d8e1'); g.addColorStop(1,'#b3a0b6');
+    ctx.fillStyle=g; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle='#75647c'; ctx.font='600 15px Inter'; ctx.textAlign='center';
+    ctx.fillText('scratch here ✨', cv.width/2, cv.height/2+5);
+    ctx.globalCompositeOperation='destination-out'; }
+  size();
+  let cleared=0, done=false;
+  function scratch(e){
+    const r=cv.getBoundingClientRect();
+    const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    const y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;
+    ctx.beginPath(); ctx.arc(x,y,26,0,7); ctx.fill(); cleared++;
+    if(!done && cleared>28) finish();
+  }
+  function finish(){ done=true; cv.style.transition='opacity .5s'; cv.style.opacity=0;
+    setTimeout(()=>cv.remove(),500); $('#toPay').disabled=false; }
+  let down=false;
+  cv.addEventListener('pointerdown',e=>{down=true;scratch(e)});
+  cv.addEventListener('pointermove',e=>{if(down)scratch(e)});
+  addEventListener('pointerup',()=>down=false);
+  $('#reveal').onclick=finish;
+  $('#toPay').onclick=()=>go(S.i+1);
+}
+
+/* ---- paywall ---- */
+const PLANS=[
+  {id:0,nm:'4-week plan',old:'$99.87',now:'$38.95',day:'$1.39'},
+  {id:1,nm:'12-week plan',old:'$170.90',now:'$66.65',day:'$0.79',pop:true},
+  {id:2,nm:'1-year plan',old:'$102.54',now:'$39.99',day:'$0.11'}
+];
+let planSel=1, timer=null, tLeft=600;
+function plansHTML(){
+  return `<div class="plans">${PLANS.map(p=>`
+    <div class="plan${p.id===planSel?' sel':''}" data-p="${p.id}" role="radio" aria-checked="${p.id===planSel}" tabindex="0">
+      ${p.pop?'<span class="ribbon badge badge-accent">Most popular</span>':''}
+      <span class="rad"></span>
+      <span><span class="nm">${p.nm}</span><span class="prices num"><span class="old">${p.old}</span><span class="new">${p.now}</span></span></span>
+      <span class="pd"><span class="v num">${p.day}</span><br><span class="l">per day</span></span>
+    </div>`).join('')}</div>`;
+}
+function bindPlans(){
+  app.querySelectorAll('.plan').forEach(el=>{
+    const pick=()=>{ planSel=+el.dataset.p;
+      app.querySelectorAll('.plan').forEach(x=>{x.classList.toggle('sel',+x.dataset.p===planSel);x.setAttribute('aria-checked',+x.dataset.p===planSel)});
+      app.querySelectorAll('.paycta').forEach(b=>b.textContent=`Get my plan — ${PLANS[planSel].now}`); };
+    el.onclick=pick; el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};
+  });
+}
+function rPaywall(){
+  const own=S.a.name?`${esc(S.a.name)}\u2019s`:'Your';
+  const loss=Math.round((kg()-tgt())*10)/10, d=planDate();
+  app.innerHTML=`<div class="screen" style="padding-bottom:48px">
+    <div class="sticky-offer"><b>Your −61% discount is reserved</b><span class="t num" id="tm">10:00</span></div>
+
+    <div class="card pcard">
+      <div class="row"><span class="goal">${own} plan: −${wLabel(loss)}</span><span class="date num">by ${fmtDate(d)}</span></div>
+      ${chartSVG()}
+    </div>
+
+    ${plansHTML()}
+    <p class="caption" style="margin:var(--s1) 0 var(--s3)">Longer plans cost less per day. All prices shown with your −61% applied.</p>
+    <button class="btn paycta">Get my plan — ${PLANS[planSel].now}</button>
+
+    <div class="paysec">
+      <h3>What\u2019s inside your plan</h3>
+      <ul class="blist">
+        <li><span class="ck">✓</span><span>Daily ${(S.a.minutes||'15–25 minutes').toLowerCase()} bodyweight workouts — no equipment, mat-sized space</span></li>
+        <li><span class="ck">✓</span><span>Extra focus on ${esc(((S.a.zones||['full body']).join(', ')).toLowerCase())}</span></li>
+        <li><span class="ck">✓</span><span>A weekly menu from meals you picked — no calorie counting, no banned foods</span></li>
+        <li><span class="ck">✓</span><span>A schedule that counts down to ${fmtDate(d)}, adjusted every week to your progress</span></li>
+        <li><span class="ck">✓</span><span>5-minute backup workouts for the days life wins</span></li>
+      </ul>
+    </div>
+
+    <div class="paysec">
+      <h3>Real change, week by week</h3>
+      <div class="ba">
+        <div class="card bacard">${artHTML(PHOTOS.before,figure(19,15,23))}<b>Week 0</b><span>Tired by 3 pm, clothes feel tight</span></div>
+        <div class="card bacard">${artHTML(PHOTOS.after,figure(16.5,11,17,'deep'))}<b>Week 12</b><span>−${wLabel(loss)}, steady energy, looser waistband</span></div>
+      </div>
+      <p class="caption">Illustration of a typical member trajectory at your inputs. Individual results vary with consistency.</p>
+    </div>
+
+    <div class="paysec">
+      <h3>Women who started where you are</h3>
+      <div class="card tcard"><div class="th"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80" alt="" onerror="this.style.display='none'"><span><b>Emma, 34</b><span class="stars">★★★★★</span></span></div>
+        <p>Two kids, zero time for a gym. 20 minutes in the living room before they wake up — 9 kg gone in 14 weeks and I never once counted a calorie.</p></div>
+      <div class="card tcard"><div class="th"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&q=80" alt="" onerror="this.style.display='none'"><span><b>Priya, 41</b><span class="stars">★★★★★</span></span></div>
+        <p>I\u2019ve quit every plan that told me what I can\u2019t eat. This one built my menu around pasta. That\u2019s why it\u2019s the one that stuck.</p></div>
+      <div class="card tcard"><div class="th"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" alt="" onerror="this.style.display='none'"><span><b>Kate, 29</b><span class="stars">★★★★☆</span></span></div>
+        <p>Set my goal to my wedding date. Watching the countdown made skipping a workout feel like stealing from myself. Fit the dress with two weeks to spare.</p></div>
+      <div class="rates">
+        <div class="card rate"><div class="n num">4.8</div><span>App Store · 214K ratings</span></div>
+        <div class="card rate"><div class="n num">4.7</div><span>Google Play · 180K ratings</span></div>
+      </div>
+    </div>
+
+    <div class="paysec">
+      <h3>Choose your plan</h3>
+      ${plansHTML()}
+      <button class="btn paycta" style="margin-top:var(--s2)">Get my plan — ${PLANS[planSel].now}</button>
+      <div class="guar"><span class="ic">🛡️</span><div><b>30-day money-back guarantee</b>
+        <p>Follow your plan for 30 days. If you don\u2019t see progress, email us and we refund you — no forms, no phone calls, no convincing.</p></div></div>
+      <p class="fine">By continuing you agree to the Terms of Use and Privacy Policy. Your plan renews automatically at the end of the chosen period at the full price shown crossed out above, unless cancelled at least 24 hours before renewal. Cancel anytime in your account settings in two taps. The −61% intro discount applies to your first billing period.</p>
+    </div>
+  </div>`;
+  bindPlans();
+  app.querySelectorAll('.paycta').forEach(b=>b.onclick=checkout);
+  clearInterval(timer); tLeft=600;
+  timer=setInterval(()=>{ tLeft=Math.max(0,tLeft-1);
+    const m=String(Math.floor(tLeft/60)).padStart(2,'0'), s=String(tLeft%60).padStart(2,'0');
+    const el=$('#tm'); if(el) el.textContent=m+':'+s; else clearInterval(timer);
+  },1000);
+}
+function checkout(){
+  const p=PLANS[planSel];
+  veil.innerHTML=`<div class="modal" role="dialog" aria-modal="true">
+    <h3>Checkout</h3>
+    <div class="card summary num">
+      <div class="r"><span>${p.nm}</span><span><s style="color:var(--muted-foreground)">${p.old}</s> <b>${p.now}</b></span></div>
+      <div class="r"><span>Discount −61%</span><span style="color:var(--accent);font-weight:600">applied</span></div>
+      <div class="r" id="upsRow" style="display:none"><span>12-week meal plan</span><span>$9.99</span></div>
+      <div class="r tot"><span>Total today</span><span id="tot">${p.now}</span></div>
+    </div>
+    <label class="upsell"><input type="checkbox" id="ups"><span><b>Add the 12-week meal plan for $9.99</b> — 84 days of ready menus and shopping lists from your food answers. One-time payment.</span></label>
+    <button class="btn">Pay ${p.now} securely</button>
+    <p class="caption" style="text-align:center;margin-top:var(--s3);font-size:var(--text-xs)">Prototype ends here — in production this opens Apple Pay / card checkout.</p>
+    <button class="btn btn-ghost" id="closeM">Back to plans</button>
+  </div>`;
+  veil.classList.add('on');
+  const base=parseFloat(p.now.slice(1));
+  $('#ups').onchange=e=>{ $('#upsRow').style.display=e.target.checked?'flex':'none';
+    $('#tot').textContent='$'+(base+(e.target.checked?9.99:0)).toFixed(2);
+    veil.querySelector('.btn').textContent=`Pay $${(base+(e.target.checked?9.99:0)).toFixed(2)} securely`; };
+  $('#closeM').onclick=()=>veil.classList.remove('on');
+  veil.querySelector('.btn').onclick=()=>{ veil.querySelector('.btn').textContent='✓ This is where the money happens'; };
+}
+
+render();
+</script>
+</body>
+</html>
